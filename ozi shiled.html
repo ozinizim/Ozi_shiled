@@ -1,0 +1,3602 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OZI Shield v4.0 - Profesyonel Güvenlik Sistemi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff6b00;
+            --primary-dark: #cc5500;
+            --primary-glow: rgba(255, 107, 0, 0.4);
+            --secondary: #0a0a0a;
+            --dark: #050505;
+            --darker: #020202;
+            --card-bg: rgba(15, 10, 5, 0.95);
+            --border: rgba(255, 107, 0, 0.15);
+            --text: #e0e0e0;
+            --text-muted: #888;
+            --danger: #ff3333;
+            --warning: #ffaa00;
+            --info: #00aaff;
+            --success: #00ff41;
+            --glass: rgba(20, 10, 0, 0.6);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 107, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 107, 0, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px; height: 2px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 70px;
+            background: linear-gradient(180deg, rgba(5, 5, 5, 0.98) 0%, rgba(5, 5, 5, 0.9) 100%);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 45px; height: 45px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 20px;
+            color: var(--dark);
+            box-shadow: 0 0 30px var(--primary-glow);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px var(--primary-glow); }
+            50% { box-shadow: 0 0 40px var(--primary-glow), 0 0 60px var(--primary-glow); }
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 22px;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow);
+            letter-spacing: 2px;
+        }
+
+        .logo-version {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: 8px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 107, 0, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 8px; height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .country-selector { position: relative; }
+
+        .country-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .country-btn:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .country-flag { font-size: 20px; }
+
+        .country-dropdown {
+            position: absolute;
+            top: 100%; right: 0;
+            margin-top: 10px;
+            width: 280px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            display: none;
+            z-index: 1001;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .country-dropdown.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .country-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .country-item:hover { background: rgba(255, 107, 0, 0.1); }
+        .country-item.active {
+            background: rgba(255, 107, 0, 0.2);
+            border: 1px solid var(--border);
+        }
+
+        .country-item-flag { font-size: 24px; }
+        .country-item-info { flex: 1; }
+        .country-item-name { font-weight: 600; font-size: 14px; }
+        .country-item-code { font-size: 12px; color: var(--text-muted); }
+
+        .sidebar {
+            position: fixed;
+            top: 70px; left: 0;
+            width: 280px;
+            height: calc(100vh - 70px);
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            z-index: 999;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .nav-section { margin-bottom: 25px; }
+
+        .nav-title {
+            padding: 0 20px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            margin: 2px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0;
+            height: 100%; width: 3px;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item:hover { background: rgba(255, 107, 0, 0.05); }
+        .nav-item.active { background: rgba(255, 107, 0, 0.1); }
+        .nav-item.active::before { transform: scaleY(1); }
+
+        .nav-icon {
+            width: 36px; height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 107, 0, 0.1);
+            border-radius: 8px;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover .nav-icon,
+        .nav-item.active .nav-icon {
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .nav-text { font-weight: 600; font-size: 14px; }
+
+        .nav-badge {
+            margin-left: auto;
+            padding: 4px 10px;
+            background: var(--danger);
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            animation: pulse-badge 2s infinite;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .main-content {
+            margin-left: 280px;
+            margin-top: 70px;
+            min-height: calc(100vh - 70px);
+            padding: 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header { margin-bottom: 30px; }
+
+        .page-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), transparent);
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 40px rgba(255, 107, 0, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 40px; height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 107, 0, 0.1);
+            border-radius: 10px;
+            font-size: 20px;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .stat-change {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .stat-change.positive { color: var(--success); }
+        .stat-change.negative { color: var(--danger); }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .card-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-actions { display: flex; gap: 10px; }
+        .card-body { padding: 25px; }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.05) 0%, rgba(20, 10, 0, 0.3) 100%);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at top right, var(--primary-glow), transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(255, 107, 0, 0.15);
+        }
+
+        .feature-card:hover::before { opacity: 1; }
+        .feature-card > * { position: relative; z-index: 1; }
+
+        .feature-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .feature-icon {
+            width: 50px; height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            border-radius: 12px;
+            font-size: 24px;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .feature-title { font-weight: 700; font-size: 16px; }
+
+        .feature-desc {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toggle-label { font-size: 13px; color: var(--text-muted); }
+
+        .toggle {
+            position: relative;
+            width: 55px; height: 28px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle.active {
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .toggle-handle {
+            position: absolute;
+            top: 3px; left: 3px;
+            width: 22px; height: 22px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .toggle.active .toggle-handle { transform: translateX(27px); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--dark);
+            box-shadow: 0 4px 20px rgba(255, 107, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 30px rgba(255, 107, 0, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #cc0000 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(255, 51, 51, 0.3);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 6px 30px rgba(255, 51, 51, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-lg { padding: 16px 32px; font-size: 16px; }
+
+        .btn-panic {
+            width: 100%;
+            padding: 25px;
+            font-size: 20px;
+            background: linear-gradient(135deg, var(--danger) 0%, #990000 100%);
+            color: white;
+            border-radius: 16px;
+            animation: panic-pulse 1.5s infinite;
+        }
+
+        @keyframes panic-pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 51, 51, 0.4); }
+            50% { box-shadow: 0 0 50px rgba(255, 51, 51, 0.8), 0 0 80px rgba(255, 51, 51, 0.4); }
+        }
+
+        .console {
+            background: var(--darker);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            height: 350px;
+            overflow-y: auto;
+        }
+
+        .console-line {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 107, 0, 0.05);
+            display: flex;
+            gap: 12px;
+        }
+
+        .console-time { color: var(--text-muted); flex-shrink: 0; }
+
+        .console-type {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .console-type.info { background: rgba(0, 170, 255, 0.2); color: var(--info); }
+        .console-type.success { background: rgba(0, 255, 65, 0.2); color: var(--success); }
+        .console-type.warning { background: rgba(255, 170, 0, 0.2); color: var(--warning); }
+        .console-type.danger { background: rgba(255, 51, 51, 0.2); color: var(--danger); }
+        .console-message { color: var(--text); }
+
+        .form-group { margin-bottom: 20px; }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .form-input::placeholder { color: var(--text-muted); }
+        textarea.form-input { min-height: 120px; resize: vertical; }
+
+        .progress-container { margin-bottom: 20px; }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .alert {
+            padding: 18px 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .alert-info {
+            background: rgba(0, 170, 255, 0.1);
+            border: 1px solid rgba(0, 170, 255, 0.3);
+        }
+
+        .alert-warning {
+            background: rgba(255, 170, 0, 0.1);
+            border: 1px solid rgba(255, 170, 0, 0.3);
+        }
+
+        .alert-danger {
+            background: rgba(255, 51, 51, 0.1);
+            border: 1px solid rgba(255, 51, 51, 0.3);
+        }
+
+        .alert-icon { font-size: 22px; flex-shrink: 0; }
+        .alert-content { flex: 1; }
+        .alert-title { font-weight: 700; margin-bottom: 5px; }
+        .alert-text { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 1200px) {
+            .two-column { grid-template-columns: 1fr; }
+        }
+
+        .scanner {
+            position: relative;
+            height: 200px;
+            background: var(--darker);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scanner-line {
+            position: absolute;
+            left: 0; right: 0;
+            height: 2px;
+            background: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow), 0 0 40px var(--primary-glow);
+            animation: scan 2s infinite linear;
+        }
+
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .scanner-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow);
+            z-index: 1;
+        }
+
+        .threat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .threat-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .threat-item:hover {
+            border-color: var(--danger);
+            background: rgba(255, 51, 51, 0.05);
+        }
+
+        .threat-level {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .threat-level.high { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+        .threat-level.medium { background: var(--warning); box-shadow: 0 0 10px var(--warning); }
+        .threat-level.low { background: var(--info); box-shadow: 0 0 10px var(--info); }
+
+        .threat-info { flex: 1; }
+        .threat-name { font-weight: 600; margin-bottom: 3px; }
+        .threat-meta { font-size: 12px; color: var(--text-muted); }
+
+        .threat-action {
+            padding: 8px 16px;
+            background: rgba(255, 51, 51, 0.2);
+            border: 1px solid var(--danger);
+            border-radius: 6px;
+            color: var(--danger);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .threat-action:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .emergency-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .emergency-card {
+            background: linear-gradient(135deg, rgba(255, 51, 51, 0.1) 0%, rgba(50, 0, 0, 0.3) 100%);
+            border: 1px solid rgba(255, 51, 51, 0.3);
+            border-radius: 14px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .emergency-card:hover {
+            border-color: var(--danger);
+            box-shadow: 0 10px 40px rgba(255, 51, 51, 0.2);
+        }
+
+        .emergency-icon {
+            width: 60px; height: 60px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--danger);
+            border-radius: 50%;
+            font-size: 28px;
+            box-shadow: 0 0 30px rgba(255, 51, 51, 0.5);
+        }
+
+        .emergency-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--danger);
+        }
+
+        .emergency-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-icon {
+            width: 80px; height: 80px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--danger);
+            border-radius: 50%;
+            font-size: 40px;
+            animation: modal-pulse 1s infinite;
+        }
+
+        @keyframes modal-pulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(255, 51, 51, 0.5); }
+            50% { box-shadow: 0 0 60px rgba(255, 51, 51, 0.8); }
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--danger);
+            margin-bottom: 15px;
+        }
+
+        .modal-text {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--darker); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .menu-toggle { display: flex; }
+        }
+
+        @media (max-width: 768px) {
+            .header { padding: 0 15px; }
+            .logo-text { font-size: 16px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .feature-grid { grid-template-columns: 1fr; }
+            .emergency-grid { grid-template-columns: 1fr; }
+            .page-title { font-size: 24px; }
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 40px; height: 40px;
+            align-items: center;
+            justify-content: center;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--primary);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .backup-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: rgba(255, 107, 0, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .backup-icon {
+            width: 50px; height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            border-radius: 50%;
+            font-size: 24px;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .backup-info { flex: 1; }
+        .backup-title { font-weight: 700; margin-bottom: 5px; }
+        .backup-meta { font-size: 13px; color: var(--text-muted); }
+
+        .backup-size {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-tag {
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-tag:hover { border-color: var(--primary); }
+        .filter-tag.active {
+            background: var(--primary);
+            color: var(--dark);
+            border-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .evidence-lock { text-align: center; padding: 40px; }
+
+        .lock-icon {
+            width: 100px; height: 100px;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 50%;
+            font-size: 50px;
+            box-shadow: 0 0 40px var(--primary-glow);
+            animation: lock-pulse 2s infinite;
+        }
+
+        @keyframes lock-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .lock-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .lock-desc {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .lock-files {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .lock-file {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .lock-file-icon { font-size: 24px; }
+        .lock-file-info { flex: 1; text-align: left; }
+        .lock-file-name { font-weight: 600; margin-bottom: 3px; }
+        .lock-file-meta { font-size: 12px; color: var(--text-muted); }
+
+        .lock-file-status {
+            padding: 5px 12px;
+            background: rgba(255, 107, 0, 0.2);
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .quick-action {
+            padding: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 0, 0.1);
+        }
+
+        .quick-action-icon {
+            width: 45px; height: 45px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 107, 0, 0.1);
+            border-radius: 10px;
+            font-size: 22px;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action:hover .quick-action-icon {
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .quick-action-text { font-size: 13px; font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .quick-actions { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .loading { display: inline-flex; gap: 4px; }
+
+        .loading-dot {
+            width: 8px; height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: loading-bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes loading-bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 90px; right: 30px;
+            padding: 18px 25px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1500;
+            transform: translateX(400px);
+            transition: transform 0.4s ease;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .notification.show { transform: translateX(0); }
+
+        .notification-icon {
+            width: 40px; height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 20px;
+        }
+
+        .notification.success .notification-icon { background: rgba(0, 255, 65, 0.2); }
+        .notification.error .notification-icon { background: rgba(255, 51, 51, 0.2); }
+
+        .notification-content { flex: 1; }
+        .notification-title { font-weight: 700; margin-bottom: 3px; }
+        .notification-text { font-size: 13px; color: var(--text-muted); }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        .activity-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .activity-icon {
+            width: 40px; height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.whatsapp { background: rgba(37, 211, 102, 0.2); }
+        .activity-icon.instagram { background: rgba(225, 48, 108, 0.2); }
+        .activity-icon.security { background: rgba(255, 107, 0, 0.2); }
+        .activity-icon.emergency { background: rgba(255, 51, 51, 0.2); }
+
+        .activity-content { flex: 1; }
+        .activity-title { font-weight: 600; margin-bottom: 3px; }
+        .activity-time { font-size: 12px; color: var(--text-muted); }
+
+        .protection-status {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .protection-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .protection-item:hover { border-color: var(--border); }
+
+        .protection-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .protection-icon {
+            width: 36px; height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 18px;
+        }
+
+        .protection-name { font-weight: 600; font-size: 14px; }
+
+        .protection-state {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .protection-state.active {
+            background: rgba(255, 107, 0, 0.2);
+            color: var(--primary);
+        }
+
+        .protection-state.inactive {
+            background: rgba(255, 51, 51, 0.2);
+            color: var(--danger);
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-particles" id="particles"></div>
+
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">O</div>
+            <div>
+                <span class="logo-text">OZI</span>
+                <span class="logo-version">Shield v4.0</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span>SİSTEM AKTİF</span>
+            </div>
+            <div class="country-selector">
+                <button class="country-btn" onclick="toggleCountryDropdown()">
+                    <span class="country-flag" id="current-flag">🇹🇷</span>
+                    <span id="current-country">Türkiye</span>
+                    <span>▼</span>
+                </button>
+                <div class="country-dropdown" id="country-dropdown">
+                    <div class="country-item active" onclick="selectCountry('TR','🇹🇷','Türkiye','+90')">
+                        <span class="country-item-flag">🇹🇷</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Türkiye</div>
+                            <div class="country-item-code">+90</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('US','🇺🇸','ABD','+1')">
+                        <span class="country-item-flag">🇺🇸</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Amerika Birleşik Devletleri</div>
+                            <div class="country-item-code">+1</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('GB','🇬🇧','Birleşik Krallık','+44')">
+                        <span class="country-item-flag">🇬🇧</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Birleşik Krallık</div>
+                            <div class="country-item-code">+44</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('DE','🇩🇪','Almanya','+49')">
+                        <span class="country-item-flag">🇩🇪</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Almanya</div>
+                            <div class="country-item-code">+49</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('FR','🇫🇷','Fransa','+33')">
+                        <span class="country-item-flag">🇫🇷</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Fransa</div>
+                            <div class="country-item-code">+33</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('NL','🇳🇱','Hollanda','+31')">
+                        <span class="country-item-flag">🇳🇱</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Hollanda</div>
+                            <div class="country-item-code">+31</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('BE','🇧🇪','Belçika','+32')">
+                        <span class="country-item-flag">🇧🇪</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Belçika</div>
+                            <div class="country-item-code">+32</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('AT','🇦🇹','Avusturya','+43')">
+                        <span class="country-item-flag">🇦🇹</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Avusturya</div>
+                            <div class="country-item-code">+43</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('CH','🇨🇭','İsviçre','+41')">
+                        <span class="country-item-flag">🇨🇭</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">İsviçre</div>
+                            <div class="country-item-code">+41</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('IT','🇮🇹','İtalya','+39')">
+                        <span class="country-item-flag">🇮🇹</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">İtalya</div>
+                            <div class="country-item-code">+39</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('ES','🇪🇸','İspanya','+34')">
+                        <span class="country-item-flag">🇪🇸</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">İspanya</div>
+                            <div class="country-item-code">+34</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('PT','🇵🇹','Portekiz','+351')">
+                        <span class="country-item-flag">🇵🇹</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Portekiz</div>
+                            <div class="country-item-code">+351</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('SE','🇸🇪','İsveç','+46')">
+                        <span class="country-item-flag">🇸🇪</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">İsveç</div>
+                            <div class="country-item-code">+46</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('NO','🇳🇴','Norveç','+47')">
+                        <span class="country-item-flag">🇳🇴</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Norveç</div>
+                            <div class="country-item-code">+47</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('DK','🇩🇰','Danimarka','+45')">
+                        <span class="country-item-flag">🇩🇰</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Danimarka</div>
+                            <div class="country-item-code">+45</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('FI','🇫🇮','Finlandiya','+358')">
+                        <span class="country-item-flag">🇫🇮</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Finlandiya</div>
+                            <div class="country-item-code">+358</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        </div>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="nav-section">
+            <div class="nav-title">Ana Menü</div>
+            <div class="nav-item active" onclick="showPage('dashboard')">
+                <div class="nav-icon">📊</div>
+                <span class="nav-text">Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="showPage('whatsapp')">
+                <div class="nav-icon">💬</div>
+                <span class="nav-text">WhatsApp Koruma</span>
+                <span class="nav-badge">3</span>
+            </div>
+            <div class="nav-item" onclick="showPage('instagram')">
+                <div class="nav-icon">📷</div>
+                <span class="nav-text">Instagram Koruma</span>
+                <span class="nav-badge">7</span>
+            </div>
+            <div class="nav-item" onclick="showPage('law')">
+                <div class="nav-icon">🚨</div>
+                <span class="nav-text">Kolluk Kuvvetleri</span>
+            </div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-title">Sistem</div>
+            <div class="nav-item" onclick="showPage('logs')">
+                <div class="nav-icon">📋</div>
+                <span class="nav-text">Log Kayıtları</span>
+            </div>
+            <div class="nav-item" onclick="showPage('settings')">
+                <div class="nav-icon">⚙️</div>
+                <span class="nav-text">Ayarlar</span>
+            </div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-title">Hızlı Erişim</div>
+            <div class="nav-item" onclick="showPanicModal()">
+                <div class="nav-icon">🆘</div>
+                <span class="nav-text">Panik Butonu</span>
+            </div>
+            <div class="nav-item" onclick="showPage('evidence')">
+                <div class="nav-icon">🔒</div>
+                <span class="nav-text">Kanıt Kilidi</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <!-- Dashboard -->
+        <div class="page active" id="dashboard">
+            <div class="page-header">
+                <h1 class="page-title">📊 Dashboard</h1>
+                <p class="page-subtitle">Sistem durumu ve gerçek zamanlı istatistikler</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Toplam Engel</span>
+                        <div class="stat-icon">🛡️</div>
+                    </div>
+                    <div class="stat-value" id="stat-blocked">12,847</div>
+                    <div class="stat-change positive"><span>↑</span><span>%23 bu ay</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Tespit Edilen Tehdit</span>
+                        <div class="stat-icon">⚠️</div>
+                    </div>
+                    <div class="stat-value" id="stat-threats">3,291</div>
+                    <div class="stat-change positive"><span>↑</span><span>%15 bu hafta</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Korunan Mesaj</span>
+                        <div class="stat-icon">💬</div>
+                    </div>
+                    <div class="stat-value" id="stat-messages">89,432</div>
+                    <div class="stat-change positive"><span>↑</span><span>%8 bugün</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Sistem Çalışma Süresi</span>
+                        <div class="stat-icon">⏱️</div>
+                    </div>
+                    <div class="stat-value" id="stat-uptime">99.9%</div>
+                    <div class="stat-change positive"><span>●</span><span>Stabil</span></div>
+                </div>
+            </div>
+            <div class="quick-actions">
+                <div class="quick-action" onclick="showPage('whatsapp')">
+                    <div class="quick-action-icon">💬</div>
+                    <div class="quick-action-text">WhatsApp</div>
+                </div>
+                <div class="quick-action" onclick="showPage('instagram')">
+                    <div class="quick-action-icon">📷</div>
+                    <div class="quick-action-text">Instagram</div>
+                </div>
+                <div class="quick-action" onclick="showPage('law')">
+                    <div class="quick-action-icon">🚨</div>
+                    <div class="quick-action-text">Acil Rapor</div>
+                </div>
+                <div class="quick-action" onclick="showPage('evidence')">
+                    <div class="quick-action-icon">🔒</div>
+                    <div class="quick-action-text">Kanıt Kilidi</div>
+                </div>
+            </div>
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">🎯 Koruma Durumu</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="protection-status">
+                            <div class="protection-item">
+                                <div class="protection-info">
+                                    <div class="protection-icon" style="background:rgba(37,211,102,0.2)">💬</div>
+                                    <span class="protection-name">WhatsApp Spam Filtresi</span>
+                                </div>
+                                <div class="protection-state active"><span>●</span><span>AKTİF</span></div>
+                            </div>
+                            <div class="protection-item">
+                                <div class="protection-info">
+                                    <div class="protection-icon" style="background:rgba(37,211,102,0.2)">🤖</div>
+                                    <span class="protection-name">WhatsApp Oto-Yanıt</span>
+                                </div>
+                                <div class="protection-state active"><span>●</span><span>AKTİF</span></div>
+                            </div>
+                            <div class="protection-item">
+                                <div class="protection-info">
+                                    <div class="protection-icon" style="background:rgba(225,48,108,0.2)">👤</div>
+                                    <span class="protection-name">Instagram Fake Hesap Tespiti</span>
+                                </div>
+                                <div class="protection-state active"><span>●</span><span>AKTİF</span></div>
+                            </div>
+                            <div class="protection-item">
+                                <div class="protection-info">
+                                    <div class="protection-icon" style="background:rgba(225,48,108,0.2)">💬</div>
+                                    <span class="protection-name">Instagram Yorum Filtresi</span>
+                                </div>
+                                <div class="protection-state inactive"><span>●</span><span>DEVRE DIŞI</span></div>
+                            </div>
+                            <div class="protection-item">
+                                <div class="protection-info">
+                                    <div class="protection-icon" style="background:rgba(255,107,0,0.2)">🔒</div>
+                                    <span class="protection-name">Kanıt Kilidi</span>
+                                </div>
+                                <div class="protection-state active"><span>●</span><span>AKTİF</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📈 Son Aktiviteler</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-feed">
+                            <div class="activity-item">
+                                <div class="activity-icon whatsapp">💬</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Spam mesaj engellendi</div>
+                                    <div class="activity-time">2 dakika önce</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon instagram">📷</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Fake hesap rapor edildi</div>
+                                    <div class="activity-time">15 dakika önce</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon security">🛡️</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Güvenlik taraması tamamlandı</div>
+                                    <div class="activity-time">1 saat önce</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon whatsapp">💾</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Otomatik yedekleme oluşturuldu</div>
+                                    <div class="activity-time">3 saat önce</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WhatsApp -->
+        <div class="page" id="whatsapp">
+            <div class="page-header">
+                <h1 class="page-title">💬 WhatsApp Koruma</h1>
+                <p class="page-subtitle">Spam, scam ve istenmeyen mesajlara karşı koruma</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">🛡️</div>
+                        <div><div class="feature-title">Spam Koruma</div></div>
+                    </div>
+                    <p class="feature-desc">Bilinmeyen numaralardan gelen spam mesajları otomatik olarak tespit eder ve engeller. AI destekli filtreleme sistemi.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle active" onclick="toggleFeature(this,'Spam koruması')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">🚫</div>
+                        <div><div class="feature-title">Scam Koruma</div></div>
+                    </div>
+                    <p class="feature-desc">Dolandırıcılık amaçlı mesajları, linkleri ve şüpheli içerikleri tespit eder. Phishing ve sosyal mühendislik koruması.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle active" onclick="toggleFeature(this,'Scam koruması')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">🤖</div>
+                        <div><div class="feature-title">Oto-Yanıt Sistemi</div></div>
+                    </div>
+                    <p class="feature-desc">Belirli anahtar kelimelere otomatik yanıt verir. Müsait değilken veya yoğun olduğunuzda kullanıcıları bilgilendirir.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle" onclick="toggleFeature(this,'Oto-yanıt sistemi')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">💾</div>
+                        <div><div class="feature-title">Otomatik Yedekleme</div></div>
+                    </div>
+                    <p class="feature-desc">Sohbet geçmişinizi ve medyalarınızı otomatik olarak yedekler. Bulut depolama ile güvenli saklama.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle active" onclick="toggleFeature(this,'Otomatik yedekleme')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">📞</div>
+                        <div><div class="feature-title">Arama Filtresi</div></div>
+                    </div>
+                    <p class="feature-desc">Bilinmeyen ve spam numaralardan gelen aramaları engeller. Kara liste veritabanı ile güncel koruma.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle active" onclick="toggleFeature(this,'Arama filtresi')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">🔗</div>
+                        <div><div class="feature-title">Link Kontrolü</div></div>
+                    </div>
+                    <p class="feature-desc">Gelen linkleri anlık olarak tarar ve zararlı içerikleri tespit eder. Güvenli olmayan linkleri otomatik engeller.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle active" onclick="toggleFeature(this,'Link kontrolü')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">💾 Yedekleme Durumu</h3>
+                    <div class="card-actions">
+                        <button class="btn btn-outline" onclick="showNotification('Yedekleme başlatıldı','success')">Yedekle</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="backup-status">
+                        <div class="backup-icon">💾</div>
+                        <div class="backup-info">
+                            <div class="backup-title">Son Yedekleme</div>
+                            <div class="backup-meta">Bugün, 14:30 - Otomatik</div>
+                        </div>
+                        <div class="backup-size">2.4 GB</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-header"><span>Depolama Kullanımı</span><span>%47</span></div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:47%"></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">⚠️ Son Engellemeler</h3></div>
+                <div class="card-body">
+                    <div class="threat-list">
+                        <div class="threat-item">
+                            <div class="threat-level high"></div>
+                            <div class="threat-info">
+                                <div class="threat-name">+90 555 123 4567</div>
+                                <div class="threat-meta">Spam mesaj - 2 dk önce</div>
+                            </div>
+                            <button class="threat-action">RAPORLA</button>
+                        </div>
+                        <div class="threat-item">
+                            <div class="threat-level high"></div>
+                            <div class="threat-info">
+                                <div class="threat-name">+90 532 987 6543</div>
+                                <div class="threat-meta">Dolandırıcılık - 15 dk önce</div>
+                            </div>
+                            <button class="threat-action">RAPORLA</button>
+                        </div>
+                        <div class="threat-item">
+                            <div class="threat-level medium"></div>
+                            <div class="threat-info">
+                                <div class="threat-name">+90 533 456 7890</div>
+                                <div class="threat-meta">Şüpheli link - 1 saat önce</div>
+                            </div>
+                            <button class="threat-action">RAPORLA</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instagram -->
+        <div class="page" id="instagram">
+            <div class="page-header">
+                <h1 class="page-title">📷 Instagram Koruma</h1>
+                <p class="page-subtitle">Fake hesap, yorum ve DM koruması</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">👤</div>
+                        <div><div class="feature-title">Fake Hesap Tespiti</div></div>
+                    </div>
+                    <p class="feature-desc">Sahte profilleri ve bot hesapları AI ile tespit eder. Şüpheli hesapları otomatik olarak raporlar ve engeller.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle active" onclick="toggleFeature(this,'Fake hesap tespiti')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">💬</div>
+                        <div><div class="feature-title">Yorum Filtresi</div></div>
+                    </div>
+                    <p class="feature-desc">Hakaret, spam ve uygunsuz yorumları otomatik filtreler. Kara liste kelimeleri özelleştirilebilir.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle" onclick="toggleFeature(this,'Yorum filtresi')"><div class="toggle-handle
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OZI Shield v4.0 - Profesyonel Güvenlik Sistemi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff6b00;
+            --primary-dark: #cc5500;
+            --primary-glow: rgba(255, 107, 0, 0.4);
+            --secondary: #0a0a0a;
+            --dark: #050505;
+            --darker: #020202;
+            --card-bg: rgba(15, 10, 5, 0.95);
+            --border: rgba(255, 107, 0, 0.15);
+            --text: #e0e0e0;
+            --text-muted: #888;
+            --danger: #ff3333;
+            --warning: #ffaa00;
+            --info: #00aaff;
+            --success: #00ff41;
+            --glass: rgba(20, 10, 0, 0.6);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 107, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 107, 0, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px; height: 2px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 70px;
+            background: linear-gradient(180deg, rgba(5, 5, 5, 0.98) 0%, rgba(5, 5, 5, 0.9) 100%);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 45px; height: 45px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 20px;
+            color: var(--dark);
+            box-shadow: 0 0 30px var(--primary-glow);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px var(--primary-glow); }
+            50% { box-shadow: 0 0 40px var(--primary-glow), 0 0 60px var(--primary-glow); }
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 22px;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow);
+            letter-spacing: 2px;
+        }
+
+        .logo-version {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: 8px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 107, 0, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 8px; height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .country-selector { position: relative; }
+
+        .country-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .country-btn:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .country-flag { font-size: 20px; }
+
+        .country-dropdown {
+            position: absolute;
+            top: 100%; right: 0;
+            margin-top: 10px;
+            width: 280px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            display: none;
+            z-index: 1001;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .country-dropdown.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .country-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .country-item:hover { background: rgba(255, 107, 0, 0.1); }
+        .country-item.active {
+            background: rgba(255, 107, 0, 0.2);
+            border: 1px solid var(--border);
+        }
+
+        .country-item-flag { font-size: 24px; }
+        .country-item-info { flex: 1; }
+        .country-item-name { font-weight: 600; font-size: 14px; }
+        .country-item-code { font-size: 12px; color: var(--text-muted); }
+
+        .sidebar {
+            position: fixed;
+            top: 70px; left: 0;
+            width: 280px;
+            height: calc(100vh - 70px);
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            z-index: 999;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .nav-section { margin-bottom: 25px; }
+
+        .nav-title {
+            padding: 0 20px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            margin: 2px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0;
+            height: 100%; width: 3px;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item:hover { background: rgba(255, 107, 0, 0.05); }
+        .nav-item.active { background: rgba(255, 107, 0, 0.1); }
+        .nav-item.active::before { transform: scaleY(1); }
+
+        .nav-icon {
+            width: 36px; height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 107, 0, 0.1);
+            border-radius: 8px;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover .nav-icon,
+        .nav-item.active .nav-icon {
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .nav-text { font-weight: 600; font-size: 14px; }
+
+        .nav-badge {
+            margin-left: auto;
+            padding: 4px 10px;
+            background: var(--danger);
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            animation: pulse-badge 2s infinite;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .main-content {
+            margin-left: 280px;
+            margin-top: 70px;
+            min-height: calc(100vh - 70px);
+            padding: 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header { margin-bottom: 30px; }
+
+        .page-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), transparent);
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 40px rgba(255, 107, 0, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 40px; height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 107, 0, 0.1);
+            border-radius: 10px;
+            font-size: 20px;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .stat-change {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .stat-change.positive { color: var(--success); }
+        .stat-change.negative { color: var(--danger); }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .card-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-actions { display: flex; gap: 10px; }
+        .card-body { padding: 25px; }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.05) 0%, rgba(20, 10, 0, 0.3) 100%);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at top right, var(--primary-glow), transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(255, 107, 0, 0.15);
+        }
+
+        .feature-card:hover::before { opacity: 1; }
+        .feature-card > * { position: relative; z-index: 1; }
+
+        .feature-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .feature-icon {
+            width: 50px; height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            border-radius: 12px;
+            font-size: 24px;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .feature-title { font-weight: 700; font-size: 16px; }
+
+        .feature-desc {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toggle-label { font-size: 13px; color: var(--text-muted); }
+
+        .toggle {
+            position: relative;
+            width: 55px; height: 28px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle.active {
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .toggle-handle {
+            position: absolute;
+            top: 3px; left: 3px;
+            width: 22px; height: 22px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .toggle.active .toggle-handle { transform: translateX(27px); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--dark);
+            box-shadow: 0 4px 20px rgba(255, 107, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 30px rgba(255, 107, 0, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #cc0000 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(255, 51, 51, 0.3);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 6px 30px rgba(255, 51, 51, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-lg { padding: 16px 32px; font-size: 16px; }
+
+        .btn-panic {
+            width: 100%;
+            padding: 25px;
+            font-size: 20px;
+            background: linear-gradient(135deg, var(--danger) 0%, #990000 100%);
+            color: white;
+            border-radius: 16px;
+            animation: panic-pulse 1.5s infinite;
+        }
+
+        @keyframes panic-pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 51, 51, 0.4); }
+            50% { box-shadow: 0 0 50px rgba(255, 51, 51, 0.8), 0 0 80px rgba(255, 51, 51, 0.4); }
+        }
+
+        .console {
+            background: var(--darker);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            height: 350px;
+            overflow-y: auto;
+        }
+
+        .console-line {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 107, 0, 0.05);
+            display: flex;
+            gap: 12px;
+        }
+
+        .console-time { color: var(--text-muted); flex-shrink: 0; }
+
+        .console-type {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .console-type.info { background: rgba(0, 170, 255, 0.2); color: var(--info); }
+        .console-type.success { background: rgba(0, 255, 65, 0.2); color: var(--success); }
+        .console-type.warning { background: rgba(255, 170, 0, 0.2); color: var(--warning); }
+        .console-type.danger { background: rgba(255, 51, 51, 0.2); color: var(--danger); }
+        .console-message { color: var(--text); }
+
+        .form-group { margin-bottom: 20px; }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .form-input::placeholder { color: var(--text-muted); }
+        textarea.form-input { min-height: 120px; resize: vertical; }
+
+        .progress-container { margin-bottom: 20px; }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .alert {
+            padding: 18px 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .alert-info {
+            background: rgba(0, 170, 255, 0.1);
+            border: 1px solid rgba(0, 170, 255, 0.3);
+        }
+
+        .alert-warning {
+            background: rgba(255, 170, 0, 0.1);
+            border: 1px solid rgba(255, 170, 0, 0.3);
+        }
+
+        .alert-danger {
+            background: rgba(255, 51, 51, 0.1);
+            border: 1px solid rgba(255, 51, 51, 0.3);
+        }
+
+        .alert-icon { font-size: 22px; flex-shrink: 0; }
+        .alert-content { flex: 1; }
+        .alert-title { font-weight: 700; margin-bottom: 5px; }
+        .alert-text { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 1200px) {
+            .two-column { grid-template-columns: 1fr; }
+        }
+
+        .scanner {
+            position: relative;
+            height: 200px;
+            background: var(--darker);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scanner-line {
+            position: absolute;
+            left: 0; right: 0;
+            height: 2px;
+            background: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow), 0 0 40px var(--primary-glow);
+            animation: scan 2s infinite linear;
+        }
+
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .scanner-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow);
+            z-index: 1;
+        }
+
+        .threat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .threat-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .threat-item:hover {
+            border-color: var(--danger);
+            background: rgba(255, 51, 51, 0.05);
+        }
+
+        .threat-level {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .threat-level.high { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+        .threat-level.medium { background: var(--warning); box-shadow: 0 0 10px var(--warning); }
+        .threat-level.low { background: var(--info); box-shadow: 0 0 10px var(--info); }
+
+        .threat-info { flex: 1; }
+        .threat-name { font-weight: 600; margin-bottom: 3px; }
+        .threat-meta { font-size: 12px; color: var(--text-muted); }
+
+        .threat-action {
+            padding: 8px 16px;
+            background: rgba(255, 51, 51, 0.2);
+            border: 1px solid var(--danger);
+            border-radius: 6px;
+            color: var(--danger);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .threat-action:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .emergency-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .emergency-card {
+            background: linear-gradient(135deg, rgba(255, 51, 51, 0.1) 0%, rgba(50, 0, 0, 0.3) 100%);
+            border: 1px solid rgba(255, 51, 51, 0.3);
+            border-radius: 14px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .emergency-card:hover {
+            border-color: var(--danger);
+            box-shadow: 0 10px 40px rgba(255, 51, 51, 0.2);
+        }
+
+        .emergency-icon {
+            width: 60px; height: 60px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--danger);
+            border-radius: 50%;
+            font-size: 28px;
+            box-shadow: 0 0 30px rgba(255, 51, 51, 0.5);
+        }
+
+        .emergency-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--danger);
+        }
+
+        .emergency-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-icon {
+            width: 80px; height: 80px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--danger);
+            border-radius: 50%;
+            font-size: 40px;
+            animation: modal-pulse 1s infinite;
+        }
+
+        @keyframes modal-pulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(255, 51, 51, 0.5); }
+            50% { box-shadow: 0 0 60px rgba(255, 51, 51, 0.8); }
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--danger);
+            margin-bottom: 15px;
+        }
+
+        .modal-text {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--darker); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .menu-toggle { display: flex; }
+        }
+
+        @media (max-width: 768px) {
+            .header { padding: 0 15px; }
+            .logo-text { font-size: 16px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .feature-grid { grid-template-columns: 1fr; }
+            .emergency-grid { grid-template-columns: 1fr; }
+            .page-title { font-size: 24px; }
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 40px; height: 40px;
+            align-items: center;
+            justify-content: center;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--primary);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .backup-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: rgba(255, 107, 0, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .backup-icon {
+            width: 50px; height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            border-radius: 50%;
+            font-size: 24px;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .backup-info { flex: 1; }
+        .backup-title { font-weight: 700; margin-bottom: 5px; }
+        .backup-meta { font-size: 13px; color: var(--text-muted); }
+
+        .backup-size {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-tag {
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-tag:hover { border-color: var(--primary); }
+        .filter-tag.active {
+            background: var(--primary);
+            color: var(--dark);
+            border-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .evidence-lock { text-align: center; padding: 40px; }
+
+        .lock-icon {
+            width: 100px; height: 100px;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 50%;
+            font-size: 50px;
+            box-shadow: 0 0 40px var(--primary-glow);
+            animation: lock-pulse 2s infinite;
+        }
+
+        @keyframes lock-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .lock-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .lock-desc {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .lock-files {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .lock-file {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .lock-file-icon { font-size: 24px; }
+        .lock-file-info { flex: 1; text-align: left; }
+        .lock-file-name { font-weight: 600; margin-bottom: 3px; }
+        .lock-file-meta { font-size: 12px; color: var(--text-muted); }
+
+        .lock-file-status {
+            padding: 5px 12px;
+            background: rgba(255, 107, 0, 0.2);
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .quick-action {
+            padding: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 0, 0.1);
+        }
+
+        .quick-action-icon {
+            width: 45px; height: 45px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 107, 0, 0.1);
+            border-radius: 10px;
+            font-size: 22px;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action:hover .quick-action-icon {
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .quick-action-text { font-size: 13px; font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .quick-actions { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .loading { display: inline-flex; gap: 4px; }
+
+        .loading-dot {
+            width: 8px; height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: loading-bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes loading-bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 90px; right: 30px;
+            padding: 18px 25px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1500;
+            transform: translateX(400px);
+            transition: transform 0.4s ease;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .notification.show { transform: translateX(0); }
+
+        .notification-icon {
+            width: 40px; height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 20px;
+        }
+
+        .notification.success .notification-icon { background: rgba(0, 255, 65, 0.2); }
+        .notification.error .notification-icon { background: rgba(255, 51, 51, 0.2); }
+
+        .notification-content { flex: 1; }
+        .notification-title { font-weight: 700; margin-bottom: 3px; }
+        .notification-text { font-size: 13px; color: var(--text-muted); }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        .activity-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .activity-icon {
+            width: 40px; height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.whatsapp { background: rgba(37, 211, 102, 0.2); }
+        .activity-icon.instagram { background: rgba(225, 48, 108, 0.2); }
+        .activity-icon.security { background: rgba(255, 107, 0, 0.2); }
+        .activity-icon.emergency { background: rgba(255, 51, 51, 0.2); }
+
+        .activity-content { flex: 1; }
+        .activity-title { font-weight: 600; margin-bottom: 3px; }
+        .activity-time { font-size: 12px; color: var(--text-muted); }
+
+        .protection-status {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .protection-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .protection-item:hover { border-color: var(--border); }
+
+        .protection-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .protection-icon {
+            width: 36px; height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 18px;
+        }
+
+        .protection-name { font-weight: 600; font-size: 14px; }
+
+        .protection-state {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .protection-state.active {
+            background: rgba(255, 107, 0, 0.2);
+            color: var(--primary);
+        }
+
+        .protection-state.inactive {
+            background: rgba(255, 51, 51, 0.2);
+            color: var(--danger);
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-particles" id="particles"></div>
+
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">O</div>
+            <div>
+                <span class="logo-text">OZI</span>
+                <span class="logo-version">Shield v4.0</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span>SİSTEM AKTİF</span>
+            </div>
+            <div class="country-selector">
+                <button class="country-btn" onclick="toggleCountryDropdown()">
+                    <span class="country-flag" id="current-flag">🇹🇷</span>
+                    <span id="current-country">Türkiye</span>
+                    <span>▼</span>
+                </button>
+                <div class="country-dropdown" id="country-dropdown">
+                    <div class="country-item active" onclick="selectCountry('TR','🇹🇷','Türkiye','+90')">
+                        <span class="country-item-flag">🇹🇷</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Türkiye</div>
+                            <div class="country-item-code">+90</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('US','🇺🇸','ABD','+1')">
+                        <span class="country-item-flag">🇺🇸</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Amerika Birleşik Devletleri</div>
+                            <div class="country-item-code">+1</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('GB','🇬🇧','Birleşik Krallık','+44')">
+                        <span class="country-item-flag">🇬🇧</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Birleşik Krallık</div>
+                            <div class="country-item-code">+44</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('DE','🇩🇪','Almanya','+49')">
+                        <span class="country-item-flag">🇩🇪</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Almanya</div>
+                            <div class="country-item-code">+49</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('FR','🇫🇷','Fransa','+33')">
+                        <span class="country-item-flag">🇫🇷</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Fransa</div>
+                            <div class="country-item-code">+33</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('NL','🇳🇱','Hollanda','+31')">
+                        <span class="country-item-flag">🇳🇱</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Hollanda</div>
+                            <div class="country-item-code">+31</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('BE','🇧🇪','Belçika','+32')">
+                        <span class="country-item-flag">🇧🇪</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Belçika</div>
+                            <div class="country-item-code">+32</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('AT','🇦🇹','Avusturya','+43')">
+                        <span class="country-item-flag">🇦🇹</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Avusturya</div>
+                            <div class="country-item-code">+43</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('CH','🇨🇭','İsviçre','+41')">
+                        <span class="country-item-flag">🇨🇭</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">İsviçre</div>
+                            <div class="country-item-code">+41</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('IT','🇮🇹','İtalya','+39')">
+                        <span class="country-item-flag">🇮🇹</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">İtalya</div>
+                            <div class="country-item-code">+39</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('ES','🇪🇸','İspanya','+34')">
+                        <span class="country-item-flag">🇪🇸</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">İspanya</div>
+                            <div class="country-item-code">+34</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('PT','🇵🇹','Portekiz','+351')">
+                        <span class="country-item-flag">🇵🇹</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Portekiz</div>
+                            <div class="country-item-code">+351</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('SE','🇸🇪','İsveç','+46')">
+                        <span class="country-item-flag">🇸🇪</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">İsveç</div>
+                            <div class="country-item-code">+46</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('NO','🇳🇴','Norveç','+47')">
+                        <span class="country-item-flag">🇳🇴</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Norveç</div>
+                            <div class="country-item-code">+47</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('DK','🇩🇰','Danimarka','+45')">
+                        <span class="country-item-flag">🇩🇰</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Danimarka</div>
+                            <div class="country-item-code">+45</div>
+                        </div>
+                    </div>
+                    <div class="country-item" onclick="selectCountry('FI','🇫🇮','Finlandiya','+358')">
+                        <span class="country-item-flag">🇫🇮</span>
+                        <div class="country-item-info">
+                            <div class="country-item-name">Finlandiya</div>
+                            <div class="country-item-code">+358</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        </div>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="nav-section">
+            <div class="nav-title">Ana Menü</div>
+            <div class="nav-item active" onclick="showPage('dashboard')">
+                <div class="nav-icon">📊</div>
+                <span class="nav-text">Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="showPage('whatsapp')">
+                <div class="nav-icon">💬</div>
+                <span class="nav-text">WhatsApp Koruma</span>
+                <span class="nav-badge">3</span>
+            </div>
+            <div class="nav-item" onclick="showPage('instagram')">
+                <div class="nav-icon">📷</div>
+                <span class="nav-text">Instagram Koruma</span>
+                <span class="nav-badge">7</span>
+            </div>
+            <div class="nav-item" onclick="showPage('law')">
+                <div class="nav-icon">🚨</div>
+                <span class="nav-text">Kolluk Kuvvetleri</span>
+            </div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-title">Sistem</div>
+            <div class="nav-item" onclick="showPage('logs')">
+                <div class="nav-icon">📋</div>
+                <span class="nav-text">Log Kayıtları</span>
+            </div>
+            <div class="nav-item" onclick="showPage('settings')">
+                <div class="nav-icon">⚙️</div>
+                <span class="nav-text">Ayarlar</span>
+            </div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-title">Hızlı Erişim</div>
+            <div class="nav-item" onclick="showPanicModal()">
+                <div class="nav-icon">🆘</div>
+                <span class="nav-text">Panik Butonu</span>
+            </div>
+            <div class="nav-item" onclick="showPage('evidence')">
+                <div class="nav-icon">🔒</div>
+                <span class="nav-text">Kanıt Kilidi</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <!-- Dashboard -->
+        <div class="page active" id="dashboard">
+            <div class="page-header">
+                <h1 class="page-title">📊 Dashboard</h1>
+                <p class="page-subtitle">Sistem durumu ve gerçek zamanlı istatistikler</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Toplam Engel</span>
+                        <div class="stat-icon">🛡️</div>
+                    </div>
+                    <div class="stat-value" id="stat-blocked">12,847</div>
+                    <div class="stat-change positive"><span>↑</span><span>%23 bu ay</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Tespit Edilen Tehdit</span>
+                        <div class="stat-icon">⚠️</div>
+                    </div>
+                    <div class="stat-value" id="stat-threats">3,291</div>
+                    <div class="stat-change positive"><span>↑</span><span>%15 bu hafta</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Korunan Mesaj</span>
+                        <div class="stat-icon">💬</div>
+                    </div>
+                    <div class="stat-value" id="stat-messages">89,432</div>
+                    <div class="stat-change positive"><span>↑</span><span>%8 bugün</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Sistem Çalışma Süresi</span>
+                        <div class="stat-icon">⏱️</div>
+                    </div>
+                    <div class="stat-value" id="stat-uptime">99.9%</div>
+                    <div class="stat-change positive"><span>●</span><span>Stabil</span></div>
+                </div>
+            </div>
+            <div class="quick-actions">
+                <div class="quick-action" onclick="showPage('whatsapp')">
+                    <div class="quick-action-icon">💬</div>
+                    <div class="quick-action-text">WhatsApp</div>
+                </div>
+                <div class="quick-action" onclick="showPage('instagram')">
+                    <div class="quick-action-icon">📷</div>
+                    <div class="quick-action-text">Instagram</div>
+                </div>
+                <div class="quick-action" onclick="showPage('law')">
+                    <div class="quick-action-icon">🚨</div>
+                    <div class="quick-action-text">Acil Rapor</div>
+                </div>
+                <div class="quick-action" onclick="showPage('evidence')">
+                    <div class="quick-action-icon">🔒</div>
+                    <div class="quick-action-text">Kanıt Kilidi</div>
+                </div>
+            </div>
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">🎯 Koruma Durumu</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="protection-status">
+                            <div class="protection-item">
+                                <div class="protection-info">
+                                    <div class="protection-icon" style="background:rgba(37,211,102,0.2)">💬</div>
+                                    <span class="protection-name">WhatsApp Spam Filtresi</span>
+                                </div>
+                                <div class="protection-state active"><span>●</span><span>AKTİF</span></div>
+                            </div>
+                            <div class="protection-item">
+                                <div class="protection-info">
+                                    <div class="protection-icon" style="background:rgba(37,211,102,0.2)">🤖</div>
+                                    <span class="protection-name">WhatsApp Oto-Yanıt</span>
+                                </div>
+                                <div class="protection-state active"><span>●</span><span>AKTİF</span></div>
+                            </div>
+                            <div class="protection-item">
+                                <div class="protection-info">
+                                    <div class="protection-icon" style="background:rgba(225,48,108,0.2)">👤</div>
+                                    <span class="protection-name">Instagram Fake Hesap Tespiti</span>
+                                </div>
+                                <div class="protection-state active"><span>●</span><span>AKTİF</span></div>
+                            </div>
+                            <div class="protection-item">
+                                <div class="protection-info">
+                                    <div class="protection-icon" style="background:rgba(225,48,108,0.2)">💬</div>
+                                    <span class="protection-name">Instagram Yorum Filtresi</span>
+                                </div>
+                                <div class="protection-state inactive"><span>●</span><span>DEVRE DIŞI</span></div>
+                            </div>
+                            <div class="protection-item">
+                                <div class="protection-info">
+                                    <div class="protection-icon" style="background:rgba(255,107,0,0.2)">🔒</div>
+                                    <span class="protection-name">Kanıt Kilidi</span>
+                                </div>
+                                <div class="protection-state active"><span>●</span><span>AKTİF</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📈 Son Aktiviteler</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-feed">
+                            <div class="activity-item">
+                                <div class="activity-icon whatsapp">💬</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Spam mesaj engellendi</div>
+                                    <div class="activity-time">2 dakika önce</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon instagram">📷</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Fake hesap rapor edildi</div>
+                                    <div class="activity-time">15 dakika önce</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon security">🛡️</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Güvenlik taraması tamamlandı</div>
+                                    <div class="activity-time">1 saat önce</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon whatsapp">💾</div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Otomatik yedekleme oluşturuldu</div>
+                                    <div class="activity-time">3 saat önce</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WhatsApp -->
+        <div class="page" id="whatsapp">
+            <div class="page-header">
+                <h1 class="page-title">💬 WhatsApp Koruma</h1>
+                <p class="page-subtitle">Spam, scam ve istenmeyen mesajlara karşı koruma</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">🛡️</div>
+                        <div><div class="feature-title">Spam Koruma</div></div>
+                    </div>
+                    <p class="feature-desc">Bilinmeyen numaralardan gelen spam mesajları otomatik olarak tespit eder ve engeller. AI destekli filtreleme sistemi.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle active" onclick="toggleFeature(this,'Spam koruması')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">🚫</div>
+                        <div><div class="feature-title">Scam Koruma</div></div>
+                    </div>
+                    <p class="feature-desc">Dolandırıcılık amaçlı mesajları, linkleri ve şüpheli içerikleri tespit eder. Phishing ve sosyal mühendislik koruması.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle active" onclick="toggleFeature(this,'Scam koruması')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">🤖</div>
+                        <div><div class="feature-title">Oto-Yanıt Sistemi</div></div>
+                    </div>
+                    <p class="feature-desc">Belirli anahtar kelimelere otomatik yanıt verir. Müsait değilken veya yoğun olduğunuzda kullanıcıları bilgilendirir.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle" onclick="toggleFeature(this,'Oto-yanıt sistemi')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">💾</div>
+                        <div><div class="feature-title">Otomatik Yedekleme</div></div>
+                    </div>
+                    <p class="feature-desc">Sohbet geçmişinizi ve medyalarınızı otomatik olarak yedekler. Bulut depolama ile güvenli saklama.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle active" onclick="toggleFeature(this,'Otomatik yedekleme')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">📞</div>
+                        <div><div class="feature-title">Arama Filtresi</div></div>
+                    </div>
+                    <p class="feature-desc">Bilinmeyen ve spam numaralardan gelen aramaları engeller. Kara liste veritabanı ile güncel koruma.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle active" onclick="toggleFeature(this,'Arama filtresi')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">🔗</div>
+                        <div><div class="feature-title">Link Kontrolü</div></div>
+                    </div>
+                    <p class="feature-desc">Gelen linkleri anlık olarak tarar ve zararlı içerikleri tespit eder. Güvenli olmayan linkleri otomatik engeller.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle active" onclick="toggleFeature(this,'Link kontrolü')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">💾 Yedekleme Durumu</h3>
+                    <div class="card-actions">
+                        <button class="btn btn-outline" onclick="showNotification('Yedekleme başlatıldı','success')">Yedekle</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="backup-status">
+                        <div class="backup-icon">💾</div>
+                        <div class="backup-info">
+                            <div class="backup-title">Son Yedekleme</div>
+                            <div class="backup-meta">Bugün, 14:30 - Otomatik</div>
+                        </div>
+                        <div class="backup-size">2.4 GB</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-header"><span>Depolama Kullanımı</span><span>%47</span></div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:47%"></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">⚠️ Son Engellemeler</h3></div>
+                <div class="card-body">
+                    <div class="threat-list">
+                        <div class="threat-item">
+                            <div class="threat-level high"></div>
+                            <div class="threat-info">
+                                <div class="threat-name">+90 555 123 4567</div>
+                                <div class="threat-meta">Spam mesaj - 2 dk önce</div>
+                            </div>
+                            <button class="threat-action">RAPORLA</button>
+                        </div>
+                        <div class="threat-item">
+                            <div class="threat-level high"></div>
+                            <div class="threat-info">
+                                <div class="threat-name">+90 532 987 6543</div>
+                                <div class="threat-meta">Dolandırıcılık - 15 dk önce</div>
+                            </div>
+                            <button class="threat-action">RAPORLA</button>
+                        </div>
+                        <div class="threat-item">
+                            <div class="threat-level medium"></div>
+                            <div class="threat-info">
+                                <div class="threat-name">+90 533 456 7890</div>
+                                <div class="threat-meta">Şüpheli link - 1 saat önce</div>
+                            </div>
+                            <button class="threat-action">RAPORLA</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instagram -->
+        <div class="page" id="instagram">
+            <div class="page-header">
+                <h1 class="page-title">📷 Instagram Koruma</h1>
+                <p class="page-subtitle">Fake hesap, yorum ve DM koruması</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">👤</div>
+                        <div><div class="feature-title">Fake Hesap Tespiti</div></div>
+                    </div>
+                    <p class="feature-desc">Sahte profilleri ve bot hesapları AI ile tespit eder. Şüpheli hesapları otomatik olarak raporlar ve engeller.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle active" onclick="toggleFeature(this,'Fake hesap tespiti')"><div class="toggle-handle"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-header">
+                        <div class="feature-icon">💬</div>
+                        <div><div class="feature-title">Yorum Filtresi</div></div>
+                    </div>
+                    <p class="feature-desc">Hakaret, spam ve uygunsuz yorumları otomatik filtreler. Kara liste kelimeleri özelleştirilebilir.</p>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Durum</span>
+                        <div class="toggle" onclick="toggleFeature(this,'Yorum filtresi')"><div class="toggle-handle
